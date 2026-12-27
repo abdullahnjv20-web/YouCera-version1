@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% set active = "home" %}
+{% block title %}{{ video.title }} — YouCera-LMS{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div style="padding-top:26px; color:var(--muted); font-size:13.5px">
+    <a href="/">Catalog</a> &nbsp;›&nbsp; <span style="color:var(--text)">{{ video.channel }}</span>
+  </div>
+  <h1 style="font-size:clamp(22px,3vw,30px); font-weight:850; letter-spacing:-0.02em; margin-top:8px">
+    {{ video.title }}
+  </h1>
+  <div class="card-meta" style="margin-top:6px">
+    <span>{{ video.channel }}</span>
+    {% if video.duration %}<span>· {{ '%02d:%02d'|format((video.duration//60)|int,(video.duration%60)|int) }} min</span>{% endif %}
+    <span class="badge {{ video.status }}">{{ video.status.replace('_',' ') }}</span>
+  </div>
+
+  {% if video.status != 'ready' %}
+  <div class="empty-state">
+    <div class="big">⏳</div>
+    <h3>This course is not ready yet</h3>
+    <p>Status: <b>{{ video.status }}</b> {{ ('— ' ~ video.error) if video.error }}.<br>
+      The ingestion worker builds the transcript automatically; reload in a few seconds.</p>
+    <p><a href="/feed">Back to Feeding</a></p>
+  </div>
+  {% else %}
+  <div class="course-layout">
+    <!-- ================= left: player + modules ================= -->
+    <div style="display:flex; flex-direction:column; gap:22px; min-width:0">
+      <div class="player-panel">
+        <div class="player-frame">
+          <iframe id="ytPlayer" allow="autoplay; encrypted-media; picture-in-picture"
+            src="https://www.youtube.com/embed/{{ video.video_id }}?enablejsapi=1&rel=0"
+            title="{{ video.title }}"></iframe>
+        </div>
+      </div>
+
+      <div class="player-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Course modules</h2>
+            <div class="sub">Auto-segmented by dynamic programming · click to jump</div>
+          </div>
+          <span class="chip">{{ lessons|length }} modules</span>
+        </div>
+        <div class="lesson-list" id="lessonList">
+          {% for l in lessons %}
+          <button class="lesson" data-start="{{ l.start }}" data-from="{{ l.segment_from }}">
+            <span class="num">{{ loop.index }}</span>
+            <span style="min-width:0">
+              <span class="lt">{{ l.title }}</span>
+              <span class="ls" style="display:block">{{ l.summary }}</span>
+            </span>
+            <span class="ld">{{ '%02d:%02d'|format((l.start//60)|int,(l.start%60)|int) }}–{{ '%02d:%02d'|format((l.end//60)|int,(l.end%60)|int) }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= right: transcription ================= -->
+    <aside class="side">
+      <div class="transcript-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Transcription</h2>
+            <div class="sub">{{ video.segment_count }} lines · synced with playback</div>
+          </div>
+        </div>
+        <div class="transcript-search">
+          <input id="tSearch" type="text" placeholder="Search words in this transcript…">
+          <div class="ts-info" id="tInfo"></div>
+        </div>
+        <div class="transcript-scroll" id="transcript">
+          <div class="empty-state"><p>Loading transcript…</p></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.VIDEO_ID = "{{ video.video_id }}";</script>
+<script src="/static/js/course.js"></script>
+{% endblock %}

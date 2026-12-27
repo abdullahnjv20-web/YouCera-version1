@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}YouCera-LMS{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="/">
+      <span class="mark">▶</span> You<em>Cera</em>-LMS
+    </a>
+    <div class="nav-links">
+      <a href="/" class="{{ 'active' if active == 'home' else '' }}">Catalog</a>
+      <a href="/feed" class="{{ 'active' if active == 'feed' else '' }}">Feeding</a>
+    </div>
+    <div class="nav-right">
+      <a class="btn btn-primary btn-sm" href="/feed">＋ Feed a video</a>
+    </div>
+  </nav>
+
+  {% block content %}{% endblock %}
+
+  <footer class="site container">
+    YouCera-LMS v1 — Coursera-style learning from YouTube lectures ·
+    Trie search · LRU transcript cache · DP lesson segmentation · heap job queue
+  </footer>
+  <div class="toast" id="toast"></div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
