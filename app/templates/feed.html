@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set active = "feed" %}
+{% block title %}Feeding — YouCera-LMS{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="feed-hero">
+    <span class="eyebrow">🍿 Feeding</span>
+    <h1>Fed the platform your<br><span style="background:var(--grad-accent);-webkit-background-clip:text;background-clip:text;color:transparent">next lesson</span></h1>
+    <p>Paste any YouTube URL. YouCera queues it on a priority heap, pulls metadata +
+      captions and auto-builds course modules in the background.</p>
+
+    <div class="dropzone" id="dropzone">
+      <form class="dz-row" id="feedForm">
+        <input id="feedUrl" type="text" placeholder="https://www.youtube.com/watch?v=…" required>
+        <button class="btn btn-primary" type="submit" id="feedBtn">Feed video ➜</button>
+      </form>
+      <div class="dz-hint">Accepts watch / youtu.be / shorts / embed links or a bare 11-char video id · you can also drag & drop a link onto this box</div>
+      <div class="dz-error" id="feedError"></div>
+      <div class="dz-ok" id="feedOk"></div>
+      <div id="queueLive"></div>
+    </div>
+  </section>
+
+  <h2 class="section-title">Ingestion queue & recent feeds
+    <span class="count" id="feedCount">{{ videos|length }}</span></h2>
+  <div id="feedList">
+    {% for v in videos %}
+    <div class="queue-item" data-id="{{ v.video_id }}">
+      <img src="{{ v.thumbnail or ('https://i.ytimg.com/vi/' ~ v.video_id ~ '/default.jpg') }}" alt="">
+      <div class="qi-main">
+        <div class="qi-title">{{ v.title }}</div>
+        <div class="qi-sub">{{ v.channel }} · {{ v.lesson_count }} modules · {{ v.segment_count }} caption lines</div>
+        {% if v.status in ('pending', 'fetching') %}<div class="progress"><i></i></div>{% endif %}
+      </div>
+      <span class="badge {{ v.status }}">{{ v.status.replace('_', ' ') }}</span>
+      {% if v.status == 'ready' %}
+      <a class="btn btn-sm" href="/course/{{ v.video_id }}">Open transcript ▶</a>
+      {% endif %}
+      <button class="btn btn-ghost btn-sm del-btn" onclick="removeFeed('{{ v.video_id }}')">🗑</button>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="big">🍽️</div>
+      <h3>Nothing fed yet</h3>
+      <p>Paste a YouTube link above to create your first course.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/feed.js"></script>
+{% endblock %}

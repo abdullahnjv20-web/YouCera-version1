@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% set active = "home" %}
+{% block title %}YouCera-LMS — Learn anything on YouTube{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="hero">
+    <span class="eyebrow">⚡ Coursera experience · YouTube engine</span>
+    <h1>Turn any YouTube lecture<br>into a <span class="grad">real course</span>.</h1>
+    <p class="sub">Feed a video. YouCera pulls the transcript, auto-splits it into timed
+      modules and gives you a synced, searchable transcription — exactly like your
+      favourite LMS.</p>
+
+    <form class="searchbar" method="get" action="/" autocomplete="off">
+      <span class="icon">🔍</span>
+      <input id="globalSearch" type="text" name="q" value="{{ query }}"
+             placeholder="Search fed courses or transcript words…">
+      <div class="suggest" id="suggestBox"></div>
+    </form>
+
+    <div class="stats-strip">
+      <span><b>{{ total }}</b> videos fed</span>
+      <span><b>{{ ready }}</b> transcripts ready</span>
+      <span><a class="btn btn-ghost btn-sm" href="/api/status" target="_blank">engine status ↗</a></span>
+    </div>
+  </section>
+
+  <h2 class="section-title">{{ 'Search results' if query else 'Course catalog' }}
+    <span class="count">{{ videos|length }} course{{ 's' if videos|length != 1 }}</span>
+    {% if query %}<a class="btn btn-ghost btn-sm" href="/" style="margin-left:auto">Clear ✕</a>{% endif %}
+  </h2>
+
+  {% if videos %}
+  <div class="grid">
+    {% for v in videos %}
+    <a class="card" href="/course/{{ v.video_id }}">
+      <div class="thumb">
+        <img src="{{ v.thumbnail or ('https://i.ytimg.com/vi/' ~ v.video_id ~ '/hqdefault.jpg') }}" alt="">
+        <div class="play"><span>▶</span></div>
+      </div>
+      <div class="card-body">
+        <h3>{{ v.title }}</h3>
+        <div class="card-meta">
+          <span>{{ v.channel }}</span>
+          {% if v.duration %}<span>· {{ '%02d:%02d'|format((v.duration//60)|int, (v.duration%60)|int) }}</span>{% endif %}
+        </div>
+        <div class="card-foot">
+          <span class="badge {{ v.status }}">{{ v.status.replace('_', ' ') }}</span>
+          <span class="chip">{{ v.lesson_count }} module{{ 's' if v.lesson_count != 1 }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="big">📚</div>
+    <h3>{% if query %}Nothing matched “{{ query }}”.{% else %}No courses yet.{% endif %}</h3>
+    <p>The catalog fills up as soon as you feed your first YouTube video →
+      <a href="/feed">open Feeding</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/common.js"></script>
+<script>initGlobalSearch();</script>
+{% endblock %}
